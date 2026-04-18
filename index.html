@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Make + IA · Guía práctica para integrar Claude y Gemini</title>
+<meta name="description" content="Cómo integrar Make.com con Claude (Anthropic) y Gemini (Google) para automatizar flujos con IA. Guía técnica en español rioplatense." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ============ SIDEBAR NAV ============ -->
+  <aside class="sidebar">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+          <path d="M3 3 L10 10 L3 17 Z" fill="#8B5CF6"/>
+          <path d="M17 3 L10 10 L17 17 Z" fill="#E8B77A" opacity="0.85"/>
+        </svg>
+      </span>
+      <span>
+        <span class="brand-name">Make + IA</span>
+        <span class="brand-sub">v1.0</span>
+      </span>
+    </a>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Empezar</div>
+      <ul class="nav-list">
+        <li><a href="#intro" class="active">Introducción</a></li>
+        <li><a href="#make">¿Qué es Make.com?</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Integraciones</div>
+      <ul class="nav-list">
+        <li><a href="#claude">Integrando Claude</a></li>
+        <li><a href="#gemini">Integrando Gemini</a></li>
+        <li><a href="#comparativa">Claude vs Gemini</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">En la cancha</div>
+      <ul class="nav-list">
+        <li><a href="#casos">Casos de uso</a></li>
+        <li><a href="#buenas-practicas">Buenas prácticas</a></li>
+        <li><a href="#errores">Errores comunes</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Referencia</div>
+      <ul class="nav-list">
+        <li><a href="#glosario">Glosario</a></li>
+        <li><a href="#recursos">Recursos</a></li>
+      </ul>
+    </div>
+
+    <div class="meta">
+      Hecho para consultores y builders de LATAM.<br>
+      Última revisión: abril 2026.
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main id="top">
+
+    <!-- HERO -->
+    <section id="intro" class="hero">
+      <div class="kicker"><span class="dot"></span>Guía práctica · español rioplatense</div>
+      <h1>Automatizá con IA desde Make, sin volverte loco en el camino.</h1>
+      <p class="lede">
+        Si ya venís jugando con Make y querés meterle <strong>Claude</strong> o <strong>Gemini</strong> a tus escenarios,
+        esta guía es para vos. Te muestro cómo conectar las APIs, qué módulo conviene en cada caso,
+        cómo armar el payload JSON, y —sobre todo— dónde se te van a romper las cosas antes de que se rompan.
+      </p>
+
+      <div class="stack-row" aria-label="Stack de integración">
+        <div class="stack-chip">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" fill="#8B5CF6"/><rect x="9" y="2" width="5" height="5" fill="#8B5CF6" opacity="0.6"/><rect x="2" y="9" width="5" height="5" fill="#8B5CF6" opacity="0.6"/><rect x="9" y="9" width="5" height="5" fill="#8B5CF6"/></svg>
+          Make
+        </div>
+        <div class="stack-connector"></div>
+        <div class="stack-chip">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#E8B77A" stroke-width="1.5"/><circle cx="8" cy="8" r="2" fill="#E8B77A"/></svg>
+          Claude
+        </div>
+        <div class="stack-chip">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M8 2 L14 8 L8 14 L2 8 Z" stroke="#7AB8E8" stroke-width="1.5" fill="none"/><circle cx="8" cy="8" r="2" fill="#7AB8E8"/></svg>
+          Gemini
+        </div>
+        <div class="stack-connector"></div>
+        <div class="stack-chip">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 8 L7 12 L13 4" stroke="#7DD3A0" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Output útil
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="num">~15min</div>
+          <div class="lbl">Primer escenario funcional, de cero a productivo.</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">2</div>
+          <div class="lbl">Modelos cubiertos en profundidad: Claude y Gemini.</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">7</div>
+          <div class="lbl">Ejemplos con payloads, parsing y manejo de errores.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ¿QUÉ ES MAKE? ============ -->
+    <section id="make">
+      <div class="section-label">01 · Fundamentos</div>
+      <h2>¿Qué es Make.com y por qué usarlo con IA?</h2>
+      <p>
+        Make es una plataforma de automatización visual. En lugar de escribir un script que conecta
+        Gmail con tu CRM y con un LLM, armás un <strong>escenario</strong> arrastrando módulos y conectándolos
+        con líneas. Cada módulo hace una cosa: lee un email, filtra, llama a una API, escribe en una
+        planilla.
+      </p>
+      <p>
+        Cuando le sumás IA a esa cadena, pasás de automatizar tareas rígidas (copiar datos de A a B)
+        a automatizar <strong>decisiones y transformaciones</strong>: clasificar, resumir, extraer, redactar.
+        Ahí es donde la cosa se pone interesante.
+      </p>
+
+      <h3>Los tres conceptos que tenés que tener claros</h3>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="kicker" style="margin-bottom:10px;padding:4px 8px;font-size:11px;"><span class="dot"></span>Trigger</div>
+          <h4 style="margin-top:4px">El detonante</h4>
+          <p style="font-size:13.5px;margin:0;color:var(--fg-dim)">
+            Lo que arranca todo. Puede ser un email nuevo, un webhook entrante, un row en Airtable,
+            o simplemente un reloj corriendo cada 15 minutos.
+          </p>
+        </div>
+        <div class="card">
+          <div class="kicker" style="margin-bottom:10px;padding:4px 8px;font-size:11px;background:var(--amber-soft);border-color:var(--amber);color:var(--amber)"><span class="dot" style="background:var(--amber);box-shadow:0 0 12px var(--amber)"></span>Módulo</div>
+          <h4 style="margin-top:4px">La unidad de trabajo</h4>
+          <p style="font-size:13.5px;margin:0;color:var(--fg-dim)">
+            Cada paso del flujo. Hay módulos oficiales para cientos de apps, un módulo HTTP genérico
+            para cualquier API, y módulos de routing, filtros y agregadores.
+          </p>
+        </div>
+        <div class="card">
+          <div class="kicker" style="margin-bottom:10px;padding:4px 8px;font-size:11px;background:rgba(122,184,232,0.12);border-color:#7AB8E8;color:#7AB8E8"><span class="dot" style="background:#7AB8E8;box-shadow:0 0 12px #7AB8E8"></span>Escenario</div>
+          <h4 style="margin-top:4px">El flujo completo</h4>
+          <p style="font-size:13.5px;margin:0;color:var(--fg-dim)">
+            El conjunto de módulos encadenados. Se ejecuta cuando se dispara el trigger y procesa
+            los datos secuencialmente (o en paralelo con routers).
+          </p>
+        </div>
+      </div>
+
+      <h3>Anatomía de un escenario con IA</h3>
+      <p>
+        El patrón base es casi siempre el mismo. Un trigger trae datos, un módulo de IA los transforma,
+        y una acción hace algo con el resultado. Mirá:
+      </p>
+
+      <div class="diagram" aria-label="Diagrama del flujo típico Trigger -> IA -> Acción">
+        <svg viewBox="0 0 720 220" role="img">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#7A7668"/>
+            </marker>
+            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#22222C" stroke-width="0.5"/>
+            </pattern>
+          </defs>
+          <rect width="720" height="220" fill="url(#grid)"/>
+
+          <!-- Trigger -->
+          <g transform="translate(30,60)">
+            <rect width="150" height="100" rx="10" fill="#16161F" stroke="#2E2E3C"/>
+            <text x="16" y="28" fill="#7A7668" font-family="JetBrains Mono" font-size="10" letter-spacing="1">TRIGGER</text>
+            <text x="16" y="54" fill="#F5F3EE" font-family="Inter" font-size="14" font-weight="600">Nuevo email</text>
+            <text x="16" y="72" fill="#B8B4AA" font-family="Inter" font-size="12">o webhook, o cron,</text>
+            <text x="16" y="88" fill="#B8B4AA" font-family="Inter" font-size="12">o form recibido</text>
+            <circle cx="140" cy="12" r="5" fill="#7DD3A0"/>
+          </g>
+
+          <!-- Arrow 1 -->
+          <line x1="190" y1="110" x2="265" y2="110" stroke="#7A7668" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="227" y="100" fill="#7A7668" font-family="JetBrains Mono" font-size="10" text-anchor="middle">bundle</text>
+
+          <!-- IA -->
+          <g transform="translate(275,50)">
+            <rect width="170" height="120" rx="10" fill="#1a1429" stroke="#8B5CF6" stroke-width="1.3"/>
+            <text x="16" y="28" fill="#8B5CF6" font-family="JetBrains Mono" font-size="10" letter-spacing="1">IA · TRANSFORMACIÓN</text>
+            <text x="16" y="54" fill="#F5F3EE" font-family="Inter" font-size="14" font-weight="600">Claude / Gemini</text>
+            <text x="16" y="74" fill="#B8B4AA" font-family="Inter" font-size="12">clasificar, extraer,</text>
+            <text x="16" y="90" fill="#B8B4AA" font-family="Inter" font-size="12">resumir, redactar,</text>
+            <text x="16" y="106" fill="#B8B4AA" font-family="Inter" font-size="12">decidir el routing</text>
+          </g>
+
+          <!-- Arrow 2 -->
+          <line x1="455" y1="110" x2="530" y2="110" stroke="#7A7668" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="492" y="100" fill="#7A7668" font-family="JetBrains Mono" font-size="10" text-anchor="middle">JSON</text>
+
+          <!-- Acción -->
+          <g transform="translate(540,60)">
+            <rect width="150" height="100" rx="10" fill="#16161F" stroke="#2E2E3C"/>
+            <text x="16" y="28" fill="#7A7668" font-family="JetBrains Mono" font-size="10" letter-spacing="1">ACCIÓN</text>
+            <text x="16" y="54" fill="#F5F3EE" font-family="Inter" font-size="14" font-weight="600">Escribir resultado</text>
+            <text x="16" y="72" fill="#B8B4AA" font-family="Inter" font-size="12">Airtable, Slack,</text>
+            <text x="16" y="88" fill="#B8B4AA" font-family="Inter" font-size="12">email, webhook out</text>
+            <circle cx="140" cy="12" r="5" fill="#E8B77A"/>
+          </g>
+        </svg>
+      </div>
+
+      <p>Cada operación (cada vez que un bundle atraviesa un módulo) te consume <strong>1 operación</strong> del plan de Make, más lo que te cobre la API de IA por tokens. Vale la pena tenerlo en mente desde el primer escenario.</p>
+    </section>
+
+    <!-- ============ INTERACTIVE FLOW ============ -->
+    <section id="flow-interactive-section">
+      <div class="section-label">Diagrama interactivo</div>
+      <h2>Clickeá cada nodo y mirá qué pasa adentro</h2>
+      <p>Este es el esqueleto que vas a repetir 50 veces una vez que le agarres la mano. Tocá cada paso para ver el detalle técnico.</p>
+
+      <div class="flow-interactive" id="flow-interactive">
+        <div class="flow-track">
+          <button class="flow-node active" data-step="0">
+            <div class="fn-lbl">01 · Trigger</div>
+            <div class="fn-title">Llega el dato</div>
+            <div class="fn-sub">Email, webhook, row nuevo…</div>
+          </button>
+          <div class="flow-arrow"><svg width="20" height="12" viewBox="0 0 20 12"><path d="M0 6 H16 M12 2 L16 6 L12 10" stroke="currentColor" stroke-width="1.3" fill="none"/></svg></div>
+          <button class="flow-node" data-step="1">
+            <div class="fn-lbl">02 · IA</div>
+            <div class="fn-title">Claude / Gemini</div>
+            <div class="fn-sub">Transforma el input</div>
+          </button>
+          <div class="flow-arrow"><svg width="20" height="12" viewBox="0 0 20 12"><path d="M0 6 H16 M12 2 L16 6 L12 10" stroke="currentColor" stroke-width="1.3" fill="none"/></svg></div>
+          <button class="flow-node" data-step="2">
+            <div class="fn-lbl">03 · Acción</div>
+            <div class="fn-title">Se guarda o dispara</div>
+            <div class="fn-sub">Airtable, Slack, webhook</div>
+          </button>
+        </div>
+
+        <div class="flow-detail" id="flow-detail" aria-live="polite">
+          <!-- Llenado por JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CLAUDE ============ -->
+    <section id="claude">
+      <div class="section-label">02 · Integración</div>
+      <h2>Integrando Claude (Anthropic)</h2>
+      <p class="lede">
+        Make tiene un módulo oficial de Anthropic, pero también podés llamar la API directo con HTTP.
+        Te muestro las dos formas, porque en la vida real vas a usar las dos.
+      </p>
+
+      <div class="callout note">
+        <div class="callout-title">Antes de empezar</div>
+        <p>Necesitás una cuenta en <a class="inline" href="https://console.anthropic.com" rel="noopener">console.anthropic.com</a>, créditos cargados, y una API key generada. La key empieza con <code>sk-ant-</code> y la ves una sola vez: guardala en un gestor de contraseñas.</p>
+      </div>
+
+      <h3>Paso a paso: tu primera llamada a Claude</h3>
+
+      <ol class="steps">
+        <li>
+          <div class="step-body">
+            <h4>Generá la API key en Anthropic</h4>
+            <p>En la consola, entrá a <em>Settings → API Keys → Create Key</em>. Ponele un nombre descriptivo (ej: <code>make-prod-clasificador</code>) así después sabés de dónde viene cada request cuando mirés el billing.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h4>Creá una conexión en Make</h4>
+            <p>Cuando agregás el módulo <em>Anthropic Claude → Create a Message</em> por primera vez, Make te pide crear una <em>connection</em>. Le pegás la API key ahí adentro. Esa conexión queda guardada cifrada y la podés reutilizar en todos los escenarios de esa organización.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h4>Configurá el mensaje</h4>
+            <p>El módulo te pide: modelo, max tokens, system prompt, y la lista de messages. Todo lo demás (temperature, top_p, stop sequences) es opcional. Si arrancás, dejá todo por default salvo el system prompt.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h4>Corré el escenario una vez</h4>
+            <p>Dale <em>Run once</em> y mirá el output del módulo. Vas a ver el JSON completo de la respuesta. Ahí identificás qué campo querés usar en los módulos siguientes (spoiler: casi siempre <code>content[0].text</code>).</p>
+          </div>
+        </li>
+      </ol>
+
+      <h3>Estructura del payload</h3>
+      <p>Si usás el módulo HTTP directo en vez del módulo oficial (útil cuando querés control total o features nuevas que Make todavía no soporta), así se arma el request:</p>
+
+      <div class="code-block" data-lang="HTTP">
+        <div class="code-head"><span class="lang">HTTP · POST</span><button class="copy-btn" type="button"><span class="icn">copiar</span></button></div>
+<pre><code><span class="tok-comment">// URL</span>
+https://api.anthropic.com/v1/messages
+
+<span class="tok-comment">// Headers</span>
+<span class="tok-key">x-api-key</span>: <span class="tok-str">{{connection.apiKey}}</span>
+<span class="tok-key">anthropic-version</span>: <span class="tok-str">2023-06-01</span>
+<span class="tok-key">content-type</span>: <span class="tok-str">application/json</span></code></pre>
+      </div>
+
+      <div class="code-block" data-lang="JSON">
+        <div class="code-head"><span class="lang">Body · JSON</span><button class="copy-btn" type="button"><span class="icn">copiar</span></button></div>
+<pre><code>{
+  <span class="tok-key">"model"</span><span class="tok-punct">:</span> <span class="tok-str">"claude-sonnet-4-5"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"max_tokens"</span><span class="tok-punct">:</span> <span class="tok-num">1024</span><span class="tok-punct">,</span>
+  <span class="tok-key">"system"</span><span class="tok-punct">:</span> <span class="tok-str">"Sos un clasificador de emails. Respondé solo con JSON válido."</span><span class="tok-punct">,</span>
+  <span class="tok-key">"messages"</span><span class="tok-punct">:</span> [
+    {
+      <span class="tok-key">"role"</span><span class="tok-punct">:</span> <span class="tok-str">"user"</span><span class="tok-punct">,</span>
+      <span class="tok-key">"content"</span><span class="tok-punct">:</span> <span class="tok-str">"Clasificá este email en: ventas, soporte, spam.\n\n{{1.subject}}\n\n{{1.body}}"</span>
+    }
+  ]
+}</code></pre>
+      </div>
+
+      <p>Las llaves dobles <code>{{1.subject}}</code> son el sistema de mapping de Make: el <code>1</code> es el índice del módulo previo (el trigger de email), y <code>subject</code> es el campo del bundle. Cuando corre, Make reemplaza eso por el valor real.</p>
+
+      <h3>Parseando la respuesta</h3>
+      <p>Claude te devuelve un objeto con este shape. El texto útil vive en <code>content[0].text</code>:</p>
+
+      <div class="code-block" data-lang="JSON">
+        <div class="code-head"><span class="lang">Response · JSON</span><button class="copy-btn" type="button"><span class="icn">copiar</span></button></div>
+<pre><code>{
+  <span class="tok-key">"id"</span><span class="tok-punct">:</span> <span class="tok-str">"msg_01Ab..."</span><span class="tok-punct">,</span>
+  <span class="tok-key">"type"</span><span class="tok-punct">:</span> <span class="tok-str">"message"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"role"</span><span class="tok-punct">:</span> <span class="tok-str">"assistant"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"model"</span><span class="tok-punct">:</span> <span class="tok-str">"claude-sonnet-4-5"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"content"</span><span class="tok-punct">:</span> [
+    {
+      <span class="tok-key">"type"</span><span class="tok-punct">:</span> <span class="tok-str">"text"</span><span class="tok-punct">,</span>
+      <span class="tok-key">"text"</span><span class="tok-punct">:</span> <span class="tok-str">"{\"categoria\":\"ventas\",\"confianza\":0.92}"</span>
+    }
+  ]<span class="tok-punct">,</span>
+  <span class="tok-key">"stop_reason"</span><span class="tok-punct">:</span> <span class="tok-str">"end_turn"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"usage"</span><span class="tok-punct">:</span> { <span class="tok-key">"input_tokens"</span><span class="tok-punct">:</span> <span class="tok-num">142</span><span class="tok-punct">,</span> <span class="tok-key">"output_tokens"</span><span class="tok-punct">:</span> <span class="tok-num">23</span> }
+}</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">Tip de producción</div>
+        <p>Si le pedís JSON a Claude en el prompt, a veces te devuelve el JSON envuelto en un bloque <code>```json … ```</code>. Antes de parsearlo, metele un módulo <em>Text parser</em> o <em>Set variable</em> con una regex que extraiga solo el contenido entre llaves. Si no, el <em>JSON parse</em> siguiente te va a explotar.</p>
+      </div>
+
+      <h3>Casos de uso típicos de Claude</h3>
+      <ul>
+        <li><strong>Análisis y clasificación de texto largo.</strong> Documentos de 20-50 páginas, transcripciones de llamadas, hilos de tickets. Claude aguanta bien el contexto extendido sin perder el hilo.</li>
+        <li><strong>Generación de contenido con tono específico.</strong> Respuestas a clientes, propuestas comerciales, resúmenes ejecutivos. Sigue bien las instrucciones de estilo en el system prompt.</li>
+        <li><strong>Extracción de datos estructurados.</strong> Sacar campos de facturas, contratos, emails desestructurados. Pedile schema JSON en el system prompt y listo.</li>
+      </ul>
+    </section>
+
+    <!-- ============ GEMINI ============ -->
+    <section id="gemini">
+      <div class="section-label">03 · Integración</div>
+      <h2>Integrando Gemini (Google)</h2>
+      <p class="lede">
+        Con Gemini la historia es parecida pero con dos caminos distintos: Google AI Studio (más rápido para
+        arrancar) o Vertex AI (más serio para producción). Para Make, casi siempre vas a usar el primero.
+      </p>
+
+      <h3>Paso a paso</h3>
+      <ol class="steps">
+        <li>
+          <div class="step-body">
+            <h4>Generá la key en Google AI Studio</h4>
+            <p>Entrá a <a class="inline" href="https://aistudio.google.com/apikey" rel="noopener">aistudio.google.com/apikey</a>, logueate con tu cuenta de Google, y dale a <em>Create API key</em>. Tené en cuenta que el tier gratuito de Gemini tiene rate limits bajos; para algo serio, asociá un proyecto de Google Cloud con billing habilitado.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h4>Elegí el módulo</h4>
+            <p>Make tiene módulo oficial de <em>Google Vertex AI</em> y también de <em>Google Gemini</em>. Si la versión que necesitás no está disponible en el módulo oficial (pasa seguido con modelos nuevos), usá el módulo HTTP con la URL de la API de AI Studio.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <h4>Configurá el request</h4>
+            <p>Gemini acepta la key por query param <code>?key=</code> o por header. Para Make, más limpio con header: así no te queda la key colgada en los logs de URLs.</p>
+          </div>
+        </li>
+      </ol>
+
+      <h3>Estructura del payload</h3>
+      <p>La forma del body es distinta a Claude: Gemini usa <code>contents</code> (plural) y cada parte tiene un array de <code>parts</code>.</p>
+
+      <div class="code-block" data-lang="HTTP">
+        <div class="code-head"><span class="lang">HTTP · POST</span><button class="copy-btn" type="button"><span class="icn">copiar</span></button></div>
+<pre><code><span class="tok-comment">// URL (reemplazá MODEL)</span>
+https://generativelanguage.googleapis.com/v1beta/models/<span class="tok-str">gemini-2.5-flash</span>:generateContent
+
+<span class="tok-comment">// Headers</span>
+<span class="tok-key">x-goog-api-key</span>: <span class="tok-str">{{connection.apiKey}}</span>
+<span class="tok-key">content-type</span>: <span class="tok-str">application/json</span></code></pre>
+      </div>
+
+      <div class="code-block" data-lang="JSON">
+        <div class="code-head"><span class="lang">Body · JSON</span><button class="copy-btn" type="button"><span class="icn">copiar</span></button></div>
+<pre><code>{
+  <span class="tok-key">"system_instruction"</span><span class="tok-punct">:</span> {
+    <span class="tok-key">"parts"</span><span class="tok-punct">:</span> [{ <span class="tok-key">"text"</span><span class="tok-punct">:</span> <span class="tok-str">"Sos un clasificador de emails. Respondé solo con JSON válido."</span> }]
+  }<span class="tok-punct">,</span>
+  <span class="tok-key">"contents"</span><span class="tok-punct">:</span> [
+    {
+      <span class="tok-key">"role"</span><span class="tok-punct">:</span> <span class="tok-str">"user"</span><span class="tok-punct">,</span>
+      <span class="tok-key">"parts"</span><span class="tok-punct">:</span> [
+        { <span class="tok-key">"text"</span><span class="tok-punct">:</span> <span class="tok-str">"Clasificá este email en: ventas, soporte, spam.\n\n{{1.subject}}\n\n{{1.body}}"</span> }
+      ]
+    }
+  ]<span class="tok-punct">,</span>
+  <span class="tok-key">"generationConfig"</span><span class="tok-punct">:</span> {
+    <span class="tok-key">"temperature"</span><span class="tok-punct">:</span> <span class="tok-num">0.2</span><span class="tok-punct">,</span>
+    <span class="tok-key">"maxOutputTokens"</span><span class="tok-punct">:</span> <span class="tok-num">1024</span><span class="tok-punct">,</span>
+    <span class="tok-key">"responseMimeType"</span><span class="tok-punct">:</span> <span class="tok-str">"application/json"</span>
+  }
+}</code></pre>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">Ventaja de Gemini acá</div>
+        <p>Ese <code>responseMimeType: "application/json"</code> fuerza a Gemini a devolver JSON válido sin markdown envolviéndolo. Es la diferencia entre parsear limpio y pelearte con regex. Claude tiene equivalente con <em>tool use</em>, pero requiere más configuración.</p>
+      </div>
+
+      <h3>Parseando la respuesta</h3>
+      <p>La diferencia clave con Claude: Gemini devuelve <strong>candidates</strong> (en plural, porque podés pedirle varias alternativas). El texto vive en <code>candidates[0].content.parts[0].text</code>.</p>
+
+      <div class="code-block" data-lang="JSON">
+        <div class="code-head"><span class="lang">Response · JSON</span><button class="copy-btn" type="button"><span class="icn">copiar</span></button></div>
+<pre><code>{
+  <span class="tok-key">"candidates"</span><span class="tok-punct">:</span> [
+    {
+      <span class="tok-key">"content"</span><span class="tok-punct">:</span> {
+        <span class="tok-key">"parts"</span><span class="tok-punct">:</span> [
+          { <span class="tok-key">"text"</span><span class="tok-punct">:</span> <span class="tok-str">"{\"categoria\":\"ventas\",\"confianza\":0.88}"</span> }
+        ]<span class="tok-punct">,</span>
+        <span class="tok-key">"role"</span><span class="tok-punct">:</span> <span class="tok-str">"model"</span>
+      }<span class="tok-punct">,</span>
+      <span class="tok-key">"finishReason"</span><span class="tok-punct">:</span> <span class="tok-str">"STOP"</span><span class="tok-punct">,</span>
+      <span class="tok-key">"index"</span><span class="tok-punct">:</span> <span class="tok-num">0</span>
+    }
+  ]<span class="tok-punct">,</span>
+  <span class="tok-key">"usageMetadata"</span><span class="tok-punct">:</span> {
+    <span class="tok-key">"promptTokenCount"</span><span class="tok-punct">:</span> <span class="tok-num">138</span><span class="tok-punct">,</span>
+    <span class="tok-key">"candidatesTokenCount"</span><span class="tok-punct">:</span> <span class="tok-num">21</span>
+  }
+}</code></pre>
+      </div>
+
+      <h3>El mismo pedido, lado a lado</h3>
+      <p>Para que te quede grabado cuál es cuál, acá tenés el mismo caso de uso en tabs:</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" data-tab="claude"><span class="tab-dot claude"></span>Claude</button>
+        <button class="tab" role="tab" data-tab="gemini"><span class="tab-dot gemini"></span>Gemini</button>
+      </div>
+
+      <div class="tab-panel active" data-panel="claude">
+        <div class="code-block">
+          <div class="code-head"><span class="lang">Claude · request</span><button class="copy-btn" type="button"><span class="icn">copiar</span></button></div>
+<pre><code>{
+  <span class="tok-key">"model"</span><span class="tok-punct">:</span> <span class="tok-str">"claude-haiku-4-5"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"max_tokens"</span><span class="tok-punct">:</span> <span class="tok-num">512</span><span class="tok-punct">,</span>
+  <span class="tok-key">"messages"</span><span class="tok-punct">:</span> [
+    { <span class="tok-key">"role"</span><span class="tok-punct">:</span> <span class="tok-str">"user"</span><span class="tok-punct">,</span> <span class="tok-key">"content"</span><span class="tok-punct">:</span> <span class="tok-str">"Resumí en 3 bullets: {{1.text}}"</span> }
+  ]
+}
+<span class="tok-comment">// Leés: response.content[0].text</span></code></pre>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="gemini">
+        <div class="code-block">
+          <div class="code-head"><span class="lang">Gemini · request</span><button class="copy-btn" type="button"><span class="icn">copiar</span></button></div>
+<pre><code>{
+  <span class="tok-key">"contents"</span><span class="tok-punct">:</span> [
+    {
+      <span class="tok-key">"role"</span><span class="tok-punct">:</span> <span class="tok-str">"user"</span><span class="tok-punct">,</span>
+      <span class="tok-key">"parts"</span><span class="tok-punct">:</span> [{ <span class="tok-key">"text"</span><span class="tok-punct">:</span> <span class="tok-str">"Resumí en 3 bullets: {{1.text}}"</span> }]
+    }
+  ]<span class="tok-punct">,</span>
+  <span class="tok-key">"generationConfig"</span><span class="tok-punct">:</span> { <span class="tok-key">"maxOutputTokens"</span><span class="tok-punct">:</span> <span class="tok-num">512</span> }
+}
+<span class="tok-comment">// Leés: response.candidates[0].content.parts[0].text</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COMPARATIVA ============ -->
+    <section id="comparativa">
+      <div class="section-label">04 · Decisión</div>
+      <h2>Claude vs Gemini en Make: ¿cuál conviene?</h2>
+      <p>
+        Spoiler: depende. Pero hay patrones claros. Esta tabla compara las variantes que vas a usar el 90% del tiempo:
+        <strong>Claude Sonnet / Haiku</strong> vs <strong>Gemini Pro / Flash</strong>. Datos indicativos, verificá precios en la doc oficial antes de comprometerte con algo a escala.
+      </p>
+
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Dimensión</th>
+            <th class="col-accent-claude">Claude Sonnet 4.5 / Haiku 4.5</th>
+            <th class="col-accent-gemini">Gemini 2.5 Pro / Flash</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Fortaleza principal</td>
+            <td class="claude-cell">Razonamiento largo, seguir instrucciones complejas, tono y estilo.</td>
+            <td class="gemini-cell">Multimodalidad (imagen, audio, video), velocidad pura, contexto ultra-largo.</td>
+          </tr>
+          <tr>
+            <td>Ventana de contexto</td>
+            <td class="claude-cell">~200K tokens</td>
+            <td class="gemini-cell">Hasta ~1M tokens en Pro, ~1M en Flash</td>
+          </tr>
+          <tr>
+            <td>Costo relativo (input)</td>
+            <td class="claude-cell">Sonnet: medio-alto · Haiku: bajo</td>
+            <td class="gemini-cell">Pro: medio · Flash: muy bajo</td>
+          </tr>
+          <tr>
+            <td>Velocidad de respuesta</td>
+            <td class="claude-cell">Sonnet: media · Haiku: rápida</td>
+            <td class="gemini-cell">Pro: media · Flash: muy rápida</td>
+          </tr>
+          <tr>
+            <td>JSON estructurado</td>
+            <td class="claude-cell">Vía <em>tool use</em> o prompt; estable con buena instrucción.</td>
+            <td class="gemini-cell">Nativo con <code>responseMimeType</code>. Más limpio para Make.</td>
+          </tr>
+          <tr>
+            <td>Multimodal</td>
+            <td class="claude-cell">Imágenes sí, audio/video no (al momento).</td>
+            <td class="gemini-cell">Imagen, audio y video nativos.</td>
+          </tr>
+          <tr>
+            <td>Cuándo elegirlo</td>
+            <td class="claude-cell">Análisis de texto largo, redacción profesional, pipelines con tono cuidado.</td>
+            <td class="gemini-cell">Volumen alto y costo bajo (Flash), o procesar audio/imagen/video.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <div class="callout-title">Regla práctica</div>
+        <p>Para clasificar 10.000 emails por día: <strong>Gemini Flash</strong>. Para redactar una propuesta de 2 páginas con tono consistente: <strong>Claude Sonnet</strong>. Para extraer datos de una factura PDF escaneada: <strong>Gemini Pro</strong> (por multimodal). Para resumir un hilo de Slack de 40 mensajes: cualquiera de los dos, elegí por costo.</p>
+      </div>
+    </section>
+
+    <!-- ============ CASOS DE USO ============ -->
+    <section id="casos">
+      <div class="section-label">05 · Aplicación</div>
+      <h2>Casos de uso prácticos</h2>
+      <p>Tres flujos que cualquiera puede armar esta misma tarde. Todos siguen el patrón trigger → IA → acción, con una o dos ramas extras.</p>
+
+      <!-- Caso 1 -->
+      <article class="usecase">
+        <div class="usecase-head">
+          <div>
+            <div class="usecase-num">CASO 01</div>
+            <h3>Clasificador de emails entrantes</h3>
+          </div>
+        </div>
+        <p class="summary">
+          Todo email nuevo de una casilla de contacto se clasifica como <em>ventas</em>, <em>soporte</em> o <em>spam</em>,
+          y se rutea a la herramienta correspondiente. Reemplaza el clásico "alguien mira la casilla todas las mañanas".
+        </p>
+
+        <div class="diagram">
+          <svg viewBox="0 0 720 180" role="img">
+            <defs><marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7A7668"/></marker></defs>
+
+            <g transform="translate(10,60)"><rect width="120" height="60" rx="8" fill="#16161F" stroke="#2E2E3C"/><text x="14" y="24" fill="#7A7668" font-family="JetBrains Mono" font-size="10">GMAIL</text><text x="14" y="44" fill="#F5F3EE" font-size="13" font-weight="600">Nuevo email</text></g>
+            <line x1="140" y1="90" x2="175" y2="90" stroke="#7A7668" marker-end="url(#arr2)"/>
+
+            <g transform="translate(180,60)"><rect width="140" height="60" rx="8" fill="#1a1429" stroke="#8B5CF6"/><text x="14" y="24" fill="#8B5CF6" font-family="JetBrains Mono" font-size="10">CLAUDE HAIKU</text><text x="14" y="44" fill="#F5F3EE" font-size="13" font-weight="600">Clasificar</text></g>
+            <line x1="330" y1="90" x2="365" y2="90" stroke="#7A7668" marker-end="url(#arr2)"/>
+
+            <g transform="translate(370,60)"><rect width="110" height="60" rx="8" fill="#16161F" stroke="#2E2E3C"/><text x="14" y="24" fill="#7A7668" font-family="JetBrains Mono" font-size="10">ROUTER</text><text x="14" y="44" fill="#F5F3EE" font-size="13" font-weight="600">Según tag</text></g>
+
+            <line x1="490" y1="75" x2="555" y2="30" stroke="#7A7668" marker-end="url(#arr2)"/>
+            <line x1="490" y1="90" x2="555" y2="90" stroke="#7A7668" marker-end="url(#arr2)"/>
+            <line x1="490" y1="105" x2="555" y2="150" stroke="#7A7668" marker-end="url(#arr2)"/>
+
+            <g transform="translate(560,0)"><rect width="150" height="44" rx="8" fill="#16161F" stroke="#2E2E3C"/><text x="14" y="20" fill="#7A7668" font-family="JetBrains Mono" font-size="10">CRM</text><text x="14" y="34" fill="#F5F3EE" font-size="12">Crear lead</text></g>
+            <g transform="translate(560,68)"><rect width="150" height="44" rx="8" fill="#16161F" stroke="#2E2E3C"/><text x="14" y="20" fill="#7A7668" font-family="JetBrains Mono" font-size="10">ZENDESK</text><text x="14" y="34" fill="#F5F3EE" font-size="12">Abrir ticket</text></g>
+            <g transform="translate(560,136)"><rect width="150" height="44" rx="8" fill="#16161F" stroke="#2E2E3C"/><text x="14" y="20" fill="#7A7668" font-family="JetBrains Mono" font-size="10">ARCHIVAR</text><text x="14" y="34" fill="#F5F3EE" font-size="12">Spam</text></g>
+          </svg>
+        </div>
+
+        <h4>Prompt que funciona</h4>
+        <div class="code-block">
+          <div class="code-head"><span class="lang">System prompt</span><button class="copy-btn" type="button"><span class="icn">copiar</span></button></div>
+<pre><code>Sos un clasificador de emails para una consultora.
+Categorías posibles:
+  - "ventas": consulta de alguien que quiere contratar
+  - "soporte": cliente existente con un problema
+  - "spam": promociones, newsletters, phishing
+
+Respondé SOLO con JSON válido, sin markdown, con este shape:
+{ "categoria": "ventas|soporte|spam", "confianza": 0-1, "motivo": "breve" }</code></pre>
+        </div>
+
+        <div class="usecase-tags">
+          <span class="tag">Claude Haiku</span>
+          <span class="tag">Gmail trigger</span>
+          <span class="tag">Router</span>
+          <span class="tag">~$0.30 / 1k emails</span>
+        </div>
+      </article>
+
+      <!-- Caso 2 -->
+      <article class="usecase">
+        <div class="usecase-head">
+          <div>
+            <div class="usecase-num">CASO 02</div>
+            <h3>Traducción + resumen de documentos</h3>
+          </div>
+        </div>
+        <p class="summary">
+          Subís un PDF a una carpeta de Drive y al toque aparece un documento nuevo con: el texto traducido
+          al español, un resumen ejecutivo, y una lista de acción points. Ideal para research internacional o contratos.
+        </p>
+
+        <div class="diagram">
+          <svg viewBox="0 0 720 160" role="img">
+            <defs><marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7A7668"/></marker></defs>
+
+            <g transform="translate(10,50)"><rect width="130" height="60" rx="8" fill="#16161F" stroke="#2E2E3C"/><text x="14" y="24" fill="#7A7668" font-family="JetBrains Mono" font-size="10">DRIVE</text><text x="14" y="44" fill="#F5F3EE" font-size="13" font-weight="600">PDF subido</text></g>
+            <line x1="150" y1="80" x2="185" y2="80" stroke="#7A7668" marker-end="url(#arr3)"/>
+
+            <g transform="translate(190,50)"><rect width="130" height="60" rx="8" fill="#16161F" stroke="#2E2E3C"/><text x="14" y="24" fill="#7A7668" font-family="JetBrains Mono" font-size="10">EXTRACT</text><text x="14" y="44" fill="#F5F3EE" font-size="13" font-weight="600">PDF → texto</text></g>
+            <line x1="330" y1="80" x2="365" y2="80" stroke="#7A7668" marker-end="url(#arr3)"/>
+
+            <g transform="translate(370,50)"><rect width="170" height="60" rx="8" fill="#1a1429" stroke="#8B5CF6"/><text x="14" y="24" fill="#8B5CF6" font-family="JetBrains Mono" font-size="10">CLAUDE SONNET</text><text x="14" y="44" fill="#F5F3EE" font-size="13" font-weight="600">Traducir + resumir</text></g>
+            <line x1="550" y1="80" x2="585" y2="80" stroke="#7A7668" marker-end="url(#arr3)"/>
+
+            <g transform="translate(590,50)"><rect width="120" height="60" rx="8" fill="#16161F" stroke="#2E2E3C"/><text x="14" y="24" fill="#7A7668" font-family="JetBrains Mono" font-size="10">DOCS</text><text x="14" y="44" fill="#F5F3EE" font-size="13" font-weight="600">Nuevo doc</text></g>
+          </svg>
+        </div>
+
+        <p>Detalle importante: para PDFs largos (40+ páginas) usá <strong>Claude Sonnet</strong> o <strong>Gemini Pro</strong>, no Haiku/Flash. Los modelos chicos pierden calidad cuando el contexto crece.</p>
+
+        <div class="usecase-tags">
+          <span class="tag">Claude Sonnet</span>
+          <span class="tag">Google Docs</span>
+          <span class="tag">PDF parser</span>
+          <span class="tag">Contextos largos</span>
+        </div>
+      </article>
+
+      <!-- Caso 3 -->
+      <article class="usecase">
+        <div class="usecase-head">
+          <div>
+            <div class="usecase-num">CASO 03</div>
+            <h3>Pipeline de contenido: de RSS a post clasificado</h3>
+          </div>
+        </div>
+        <p class="summary">
+          Monitorea varios feeds RSS, toma cada artículo nuevo, lo resume, lo clasifica por tema y tono,
+          y deposita el resultado en Airtable ya listo para que alguien lo revise y publique.
+        </p>
+
+        <div class="diagram">
+          <svg viewBox="0 0 720 160" role="img">
+            <defs><marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7A7668"/></marker></defs>
+
+            <g transform="translate(10,50)"><rect width="110" height="60" rx="8" fill="#16161F" stroke="#2E2E3C"/><text x="14" y="24" fill="#7A7668" font-family="JetBrains Mono" font-size="10">RSS</text><text x="14" y="44" fill="#F5F3EE" font-size="13" font-weight="600">Watch feed</text></g>
+            <line x1="130" y1="80" x2="165" y2="80" stroke="#7A7668" marker-end="url(#arr4)"/>
+
+            <g transform="translate(170,50)"><rect width="160" height="60" rx="8" fill="#1a1429" stroke="#8B5CF6"/><text x="14" y="24" fill="#8B5CF6" font-family="JetBrains Mono" font-size="10">GEMINI FLASH</text><text x="14" y="44" fill="#F5F3EE" font-size="13" font-weight="600">Resumir + tagging</text></g>
+            <line x1="340" y1="80" x2="375" y2="80" stroke="#7A7668" marker-end="url(#arr4)"/>
+
+            <g transform="translate(380,50)"><rect width="110" height="60" rx="8" fill="#16161F" stroke="#2E2E3C"/><text x="14" y="24" fill="#7A7668" font-family="JetBrains Mono" font-size="10">JSON PARSE</text><text x="14" y="44" fill="#F5F3EE" font-size="13" font-weight="600">Parse output</text></g>
+            <line x1="500" y1="80" x2="535" y2="80" stroke="#7A7668" marker-end="url(#arr4)"/>
+
+            <g transform="translate(540,50)"><rect width="170" height="60" rx="8" fill="#16161F" stroke="#2E2E3C"/><text x="14" y="24" fill="#7A7668" font-family="JetBrains Mono" font-size="10">AIRTABLE</text><text x="14" y="44" fill="#F5F3EE" font-size="13" font-weight="600">Crear record</text></g>
+          </svg>
+        </div>
+
+        <h4>Shape del output esperado</h4>
+        <div class="code-block">
+          <div class="code-head"><span class="lang">JSON · output de Gemini</span><button class="copy-btn" type="button"><span class="icn">copiar</span></button></div>
+<pre><code>{
+  <span class="tok-key">"titulo_corto"</span><span class="tok-punct">:</span> <span class="tok-str">"Nueva regulación de IA en la UE"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"resumen"</span><span class="tok-punct">:</span> <span class="tok-str">"La UE aprobó ajustes al AI Act que..."</span><span class="tok-punct">,</span>
+  <span class="tok-key">"temas"</span><span class="tok-punct">:</span> [<span class="tok-str">"regulación"</span><span class="tok-punct">,</span> <span class="tok-str">"europa"</span><span class="tok-punct">,</span> <span class="tok-str">"ia"</span>]<span class="tok-punct">,</span>
+  <span class="tok-key">"tono"</span><span class="tok-punct">:</span> <span class="tok-str">"neutral"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"prioridad"</span><span class="tok-punct">:</span> <span class="tok-str">"alta"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"publicar"</span><span class="tok-punct">:</span> <span class="tok-bool">true</span>
+}</code></pre>
+        </div>
+
+        <div class="usecase-tags">
+          <span class="tag">Gemini Flash</span>
+          <span class="tag">RSS trigger</span>
+          <span class="tag">Airtable</span>
+          <span class="tag">Volumen alto</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ BUENAS PRÁCTICAS ============ -->
+    <section id="buenas-practicas">
+      <div class="section-label">06 · Producción</div>
+      <h2>Buenas prácticas (lecciones aprendidas a los golpes)</h2>
+      <p>Todo lo que viene ahora es lo que desearía que alguien me hubiera dicho antes de romper cuatro escenarios en producción.</p>
+
+      <h3>Manejo de errores</h3>
+      <ul>
+        <li>Agregá un <strong>Error handler</strong> (el icono de destornillador en el módulo de IA) con una ruta de fallback. Mínimo: loguear el error en una tabla y mandar un aviso a Slack.</li>
+        <li>Usá <strong>Break</strong> con <code>max attempts: 3</code> y <code>interval: 60s</code> en el módulo de IA. Los errores transitorios (503, timeout) se resuelven solos reintentando.</li>
+        <li>Si el output tiene que ser JSON, metele un módulo <em>JSON parse</em> después y ponele un error handler ahí también. Si el parse falla, probablemente el LLM alucinó markdown alrededor del JSON.</li>
+      </ul>
+
+      <h3>Rate limits</h3>
+      <ul>
+        <li>Anthropic y Google tienen límites de requests/minuto y tokens/minuto por tier. Si procesás lotes grandes, usá el módulo <em>Sleep</em> entre iteraciones (1-2 segundos suele alcanzar).</li>
+        <li>Para volumen real, activá <strong>Processing mode → Sequential</strong> en el escenario. Evita que Make dispare 50 requests en paralelo y te banee el tier.</li>
+        <li>Si llegás al límite seguido, no es cuestión de esperar: hay que subir de tier en el provider. Pedí un upgrade antes de que te frene un cliente.</li>
+      </ul>
+
+      <h3>Costos</h3>
+      <ul>
+        <li>Empezá siempre con el modelo <strong>más chico</strong> (Haiku, Flash) y subí solo si la calidad no alcanza. El costo entre el chico y el grande suele ser 10-20x.</li>
+        <li>Acortá el system prompt. Cada run que pasa un system prompt de 2000 tokens te come plata en escala. Poné lo imprescindible.</li>
+        <li>Seteá siempre <code>max_tokens</code> / <code>maxOutputTokens</code> ajustado al output real esperado. Si lo que necesitás son 50 tokens, no dejes 4096 como default.</li>
+        <li>Si tenés una tarea repetitiva con contexto fijo muy grande (ej: un PDF de referencia), mirá <em>prompt caching</em> en Anthropic o <em>context caching</em> en Gemini. Son descuentos de 50-90% si reusás el mismo contexto.</li>
+      </ul>
+
+      <h3>Prompting dentro de Make</h3>
+      <ul>
+        <li><strong>System prompt = rol + formato</strong>. Guardá las reglas generales ahí. Usá el message del usuario solo para los datos variables.</li>
+        <li>Cuando pidas JSON, incluí un <em>ejemplo</em> del output exacto que querés. Los LLMs copian patrones mejor que entienden descripciones abstractas.</li>
+        <li>Si un campo es crítico (ej: una categoría de un set cerrado), pedí explícitamente: "Si no estás seguro, devolvé <code>null</code>". Bajás drásticamente las alucinaciones.</li>
+        <li>Versioná los prompts como si fueran código. Una variable de entorno o un módulo <em>Data store</em> con el prompt te evita re-editar 12 escenarios cuando cambiás una palabra.</li>
+      </ul>
+    </section>
+
+    <!-- ============ ERRORES COMUNES ============ -->
+    <section id="errores">
+      <div class="section-label">07 · Debug</div>
+      <h2>Errores comunes y cómo resolverlos</h2>
+
+      <ul class="err-list">
+        <li>
+          <span class="err-code">401</span>
+          <div>
+            <h4>Unauthorized / Invalid API key</h4>
+            <p>La key está mal copiada (casi siempre un espacio al final) o la regeneraste y no actualizaste la conexión en Make. Andá a <em>Connections</em> y probá <em>Re-verify</em>.</p>
+          </div>
+        </li>
+        <li>
+          <span class="err-code">429</span>
+          <div>
+            <h4>Rate limit exceeded</h4>
+            <p>Estás mandando demasiadas requests por minuto. Activá Sequential processing o agregá un Sleep de 1-2s entre iteraciones. Si aún así pasa, subí de tier en el provider.</p>
+          </div>
+        </li>
+        <li>
+          <span class="err-code">400</span>
+          <div>
+            <h4>Invalid request / Malformed JSON</h4>
+            <p>Clásico: una variable de Make interpolada contiene un salto de línea o una comilla que rompe el JSON. Pasá el valor por <code>{{replace(…)}}</code> o por un <em>Set variable</em> con <em>escape</em> activado.</p>
+          </div>
+        </li>
+        <li>
+          <span class="err-code">529</span>
+          <div>
+            <h4>Overloaded (Anthropic)</h4>
+            <p>Los servidores de Anthropic están saturados (raro pero pasa). Solución: retry con backoff exponencial. El módulo <em>Break</em> con max attempts lo maneja bien.</p>
+          </div>
+        </li>
+        <li>
+          <span class="err-code">SAFETY</span>
+          <div>
+            <h4>Content blocked (Gemini)</h4>
+            <p>Gemini tiene filtros de safety más agresivos por default. Si el contenido es legítimo y te frena, ajustá <code>safetySettings</code> en el request bajando los thresholds, o probá reformular el prompt.</p>
+          </div>
+        </li>
+        <li>
+          <span class="err-code">PARSE</span>
+          <div>
+            <h4>JSON parse failed</h4>
+            <p>El LLM devolvió texto envolviendo el JSON (ej: "Acá está el JSON: ```json{…}```"). Forzá JSON con <em>responseMimeType</em> en Gemini o con <em>tool use</em> en Claude; o extraé con regex el bloque entre <code>{</code> y <code>}</code>.</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ============ GLOSARIO ============ -->
+    <section id="glosario">
+      <div class="section-label">08 · Referencia</div>
+      <h2>Glosario mínimo</h2>
+      <p>Los términos que vas a leer repetidos cien veces, en una línea cada uno.</p>
+
+      <dl class="glossary">
+        <dt>API key</dt>
+        <dd>Credencial secreta que identifica tu cuenta al llamar una API. Si se filtra, se usa a tu nombre (y con tu billing).</dd>
+
+        <dt>Bundle</dt>
+        <dd>En Make, cada unidad de datos que fluye por los módulos. Si el trigger trae 5 emails, son 5 bundles.</dd>
+
+        <dt>Context window</dt>
+        <dd>Cuántos tokens puede procesar el modelo en una sola llamada, contando input + output. 200K, 1M, etc.</dd>
+
+        <dt>Module / Módulo</dt>
+        <dd>Cada bloque de un escenario en Make. Un módulo hace una acción: leer, escribir, transformar, decidir.</dd>
+
+        <dt>Operación</dt>
+        <dd>Unidad de cobro de Make. Cada vez que un bundle pasa por un módulo activo, consumís 1 operación.</dd>
+
+        <dt>Prompt</dt>
+        <dd>El texto que le mandás al LLM como instrucción. El <em>system prompt</em> fija el rol; el <em>user prompt</em> trae los datos.</dd>
+
+        <dt>Rate limit</dt>
+        <dd>Tope de requests o tokens por minuto que te permite el provider según tu tier.</dd>
+
+        <dt>Scenario / Escenario</dt>
+        <dd>El flujo completo en Make: conjunto de módulos conectados que se ejecuta cuando se dispara el trigger.</dd>
+
+        <dt>Token</dt>
+        <dd>Unidad de texto que cobran los LLMs. Aproximadamente 1 token ≈ 0,75 palabras en español. Se cuenta input y output por separado.</dd>
+
+        <dt>Trigger</dt>
+        <dd>El módulo que dispara el escenario. Puede ser instantáneo (webhook, email) o polling (cada X minutos).</dd>
+
+        <dt>Webhook</dt>
+        <dd>URL que recibe notificaciones en tiempo real. Make te da una URL única por escenario cuando elegís un trigger de webhook.</dd>
+      </dl>
+    </section>
+
+    <!-- ============ CTA + RECURSOS ============ -->
+    <section id="recursos">
+      <div class="section-label">09 · Próximos pasos</div>
+      <div class="cta">
+        <h2>Listo. Ahora, a ensuciarse las manos.</h2>
+        <p class="lede">
+          No hay forma de aprender esto leyendo. Agarrá tu caso más aburrido —el que hacés a mano todas las
+          semanas— y armalo en Make. Va a salir mal la primera vez, y esa es la parte importante.
+        </p>
+
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="#intro">Volver al inicio</a>
+          <a class="btn" href="#casos">Ver casos de uso</a>
+        </div>
+      </div>
+
+      <h3>Documentación oficial</h3>
+      <ul class="resource-list">
+        <li>
+          <div class="res-body">
+            <span class="res-name">Make · Documentación</span>
+            <span class="res-desc">Referencia general de módulos, conexiones y escenarios.</span>
+          </div>
+          <a class="inline" href="https://www.make.com/en/help" rel="noopener" target="_blank">↗</a>
+        </li>
+        <li>
+          <div class="res-body">
+            <span class="res-name">Anthropic API · Docs</span>
+            <span class="res-desc">Referencia de la Messages API, modelos disponibles, tool use.</span>
+          </div>
+          <a class="inline" href="https://docs.anthropic.com" rel="noopener" target="_blank">↗</a>
+        </li>
+        <li>
+          <div class="res-body">
+            <span class="res-name">Google AI Studio · Docs</span>
+            <span class="res-desc">Referencia de la API de Gemini, generation config, safety.</span>
+          </div>
+          <a class="inline" href="https://ai.google.dev/gemini-api/docs" rel="noopener" target="_blank">↗</a>
+        </li>
+        <li>
+          <div class="res-body">
+            <span class="res-name">Anthropic · Pricing</span>
+            <span class="res-desc">Precios por modelo, prompt caching, batch API.</span>
+          </div>
+          <a class="inline" href="https://www.anthropic.com/pricing" rel="noopener" target="_blank">↗</a>
+        </li>
+        <li>
+          <div class="res-body">
+            <span class="res-name">Gemini · Pricing</span>
+            <span class="res-desc">Tiers free y paid, context caching, rate limits por modelo.</span>
+          </div>
+          <a class="inline" href="https://ai.google.dev/pricing" rel="noopener" target="_blank">↗</a>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  Guía técnica independiente · abril 2026 · Hecha para la comunidad de builders de LATAM.<br>
+  Todo el código y los patrones acá son de ejemplo: verificá precios, límites y disponibilidad de modelos en la documentación oficial antes de llevarlos a producción.
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
